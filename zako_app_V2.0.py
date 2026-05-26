@@ -636,6 +636,7 @@ class ZakoApp(ctk.CTk):
                 inner, f"自动刷新中：约 {next_refresh:.1f} 秒后更新",
                 size=11, color=TEXT_SEC, anchor="center"
             ).pack(pady=(4, 0))
+
             actions = ctk.CTkFrame(inner, fg_color="transparent")
             actions.pack(pady=(10, 0))
             make_button(
@@ -684,7 +685,8 @@ class ZakoApp(ctk.CTk):
             )
         elif str(result.get("status")) != "3":
             delay = result.get("refresh_after") or self._adaptive_refresh_seconds
-            delay = max(1.0, min(float(delay), 30.0))
+            # 上限压到 2 秒：确保 5 秒内的码变化至少能被轮询到两次
+            delay = max(1.0, min(float(delay), 2.0))
             self._code_refresh_job = self.after(
                 int(delay * 1000),
                 lambda: self._refresh_code_silently(course_id, course_name, query_id or self._code_query_id),
@@ -718,7 +720,7 @@ class ZakoApp(ctk.CTk):
                 return
             if err:
                 self._log(f"⚠️ 自动刷新失败: {err}")
-                self._code_refresh_job = self.after(3000, lambda: self._refresh_code_silently(course_id, course_name, query_id))
+                self._code_refresh_job = self.after(2000, lambda: self._refresh_code_silently(course_id, course_name, query_id))
                 return
             self.after(0, self._show_result_card, result, course_id, course_name, query_id)
 

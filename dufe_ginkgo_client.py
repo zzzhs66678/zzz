@@ -221,8 +221,6 @@ def _extract_code(data):
             "signInCode",
             "dynamicCode",
             "verifyCode",
-            "password",
-            "code",
         },
     )
 
@@ -332,7 +330,7 @@ def _course_value(course, key, default=""):
 
 def get_latest_rollcall_id(course_id, auth, _student_id=None):
     course = course_id if isinstance(course_id, dict) else {}
-    week_time_id = _course_value(course, "weekTimeId") or course_id
+    week_time_id = _course_value(course, "weekTimeId") or (course_id if not isinstance(course_id, dict) else None)
     if not week_time_id:
         return None, None
     data = _request_post("/student/signIn/getStuSignInList", auth, data={"weekTimeId": week_time_id})
